@@ -159,6 +159,8 @@ gftv-redirects-portal/
 ├── images/                 # Static image assets
 ├── .well-known/            # Android asset links (PWA)
 ├── index.html              # Main SPA entry point
+├── home-scene.js           # Home page 3D scene (link card, floating shapes); off for reduced motion or no WebGL
+├── vendor/                 # Self-hosted Three.js (MIT, licence alongside)
 ├── sw.js                   # Service worker (PWA offline support); bump VERSION on every deploy
 ├── sw-update.js            # Registers the worker and draws the "new version ready" bar
 ├── manifest.json           # PWA manifest
@@ -180,6 +182,7 @@ gftv-redirects-portal/
 | Authentication | Custom session tokens (bcrypt + crypto) |
 | 2FA | TOTP via [otplib](https://github.com/yeojz/otplib) |
 | QR Codes | [QRious](https://github.com/neocotic/qrious) |
+| Home page 3D | [Three.js](https://threejs.org) r169, vendored in `vendor/` |
 | Password validation | [fast-password-entropy](https://github.com/wjbryant/fast-password-entropy) |
 | Deployment | [Vercel](https://vercel.com) |
 

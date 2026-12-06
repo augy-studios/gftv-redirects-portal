@@ -34,7 +34,7 @@ test.describe('theme', () => {
         await app.open();
         await app.settleHome();
         const root = page.locator('html');
-        await expect(root).toHaveAttribute('data-color-theme', 'classic');
+        await expect(root).toHaveAttribute('data-color-theme', 'hellotheme');
         await expect(root).toHaveAttribute('data-mode', 'light');
 
         await page.locator('#theme-picker-btn').click();
@@ -44,35 +44,61 @@ test.describe('theme', () => {
 
         await page.locator('[data-mode-option="dark"]').click();
         await expect(root).toHaveAttribute('data-mode', 'dark');
-        await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#111111');
+        await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#14120a');
         await app.expectView('theme-modal-dark');
 
-        await page.locator('.theme-swatch[data-theme-id="hellotheme"]').click();
-        await expect(root).toHaveAttribute('data-color-theme', 'hellotheme');
+        await page.locator('.theme-swatch[data-theme-id="classic"]').click();
+        await expect(root).toHaveAttribute('data-color-theme', 'classic');
         await page.locator('[data-mode-option="time"]').click();
         await expect(root).toHaveAttribute('data-mode-preference', 'time');
         await expect(root).toHaveAttribute('data-mode', 'light');
         await expect(page.locator('#mode-note')).toHaveText("Light from 9:00 to 18:00 on this device's clock. Currently light.");
-        await app.expectView('theme-modal-hellotheme-time');
+        await app.expectView('theme-modal-classic-time');
 
         const storage = await app.readStorage(['gftv-gftvlinks.colorTheme', 'gftv-gftvlinks.mode']);
-        expect(storage['gftv-gftvlinks.colorTheme'].local).toBe('hellotheme');
+        expect(storage['gftv-gftvlinks.colorTheme'].local).toBe('classic');
         expect(storage['gftv-gftvlinks.mode'].local).toBe('time');
 
         await page.locator('#modal-theme .appearance-close').click();
         await expect(page.locator('#modal-theme')).not.toHaveClass(/\bopen\b/);
-        await app.expectView('home-hellotheme');
+        await app.expectView('home-classic');
     });
 
     test('a stored dark preference is applied before the page paints', async ({ app, page }) => {
         await page.addInitScript(() => {
             window.localStorage.setItem('gftv-gftvlinks.colorTheme', 'classic');
             window.localStorage.setItem('gftv-gftvlinks.mode', 'dark');
+            // Classic picked after Hellotheme became the default, so it is kept.
+            window.localStorage.setItem('gftv-gftvlinks.defaultThemeSwitched', 'hellotheme');
         });
         await app.open();
         await app.settleHome();
         await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
         await app.expectView('home-dark');
+    });
+});
+
+test.describe('Hellotheme as the default', () => {
+    test('a stored Classic from before the change moves to Hellotheme once', async ({ app, page }) => {
+        // Only on the first load: a reload must not undo the visitor's later pick.
+        await page.addInitScript(() => {
+            if (!window.sessionStorage.getItem('seeded')) {
+                window.localStorage.setItem('gftv-gftvlinks.colorTheme', 'classic');
+                window.sessionStorage.setItem('seeded', 'yes');
+            }
+        });
+        await app.open();
+        await app.settleHome();
+        const root = page.locator('html');
+        await expect(root).toHaveAttribute('data-color-theme', 'hellotheme');
+
+        // Picking Classic again now sticks across a reload.
+        await page.locator('#theme-picker-btn').click();
+        await page.locator('.theme-swatch[data-theme-id="classic"]').click();
+        await expect(root).toHaveAttribute('data-color-theme', 'classic');
+        // settleHome() expects a single stats call, so it is not repeated here.
+        await page.reload();
+        await expect(root).toHaveAttribute('data-color-theme', 'classic');
     });
 });
 

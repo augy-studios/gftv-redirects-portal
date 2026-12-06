@@ -6,18 +6,32 @@
     <script>
         (function () {
             var COLOR_THEMES = ['classic', 'hellotheme'];
+            // Keep in step with DEFAULT_COLOR_THEME in script.js.
+            var DEFAULT_COLOR_THEME = 'hellotheme';
             var legacyTheme = localStorage.getItem('gftv_theme');
             if (legacyTheme !== null && !localStorage.getItem('gftv-gftvlinks.colorTheme')) {
                 // Carry an old single-axis theme over to the colour theme, if it is a known one.
-                var migratedTheme = 'classic';
+                var migratedTheme = DEFAULT_COLOR_THEME;
                 if (COLOR_THEMES.indexOf(legacyTheme) !== -1) {
                     migratedTheme = legacyTheme;
                 }
                 localStorage.setItem('gftv-gftvlinks.colorTheme', migratedTheme);
                 localStorage.setItem('gftv-gftvlinks.mode', 'light');
             }
+            // Hellotheme became the default on 6 December 2026. Classic was the
+            // default before, and was saved on every first visit whether or not
+            // it was picked, so a stored 'classic' is moved to Hellotheme once.
+            // The flag is set on every visit from now on, so a Classic picked
+            // after this point is kept.
+            var DEFAULT_SWITCH_KEY = 'gftv-gftvlinks.defaultThemeSwitched';
+            if (!localStorage.getItem(DEFAULT_SWITCH_KEY)) {
+                if (localStorage.getItem('gftv-gftvlinks.colorTheme') === 'classic') {
+                    localStorage.setItem('gftv-gftvlinks.colorTheme', DEFAULT_COLOR_THEME);
+                }
+                localStorage.setItem(DEFAULT_SWITCH_KEY, 'hellotheme');
+            }
             var colorTheme = localStorage.getItem('gftv-gftvlinks.colorTheme');
-            if (COLOR_THEMES.indexOf(colorTheme) === -1) colorTheme = 'classic';
+            if (COLOR_THEMES.indexOf(colorTheme) === -1) colorTheme = DEFAULT_COLOR_THEME;
             var preference = localStorage.getItem('gftv-gftvlinks.mode');
             var mode = 'light';
             if (preference === 'dark') {
@@ -49,6 +63,25 @@
         })();
     </script>
 
+    <!-- Decides before first paint whether the home page's 3D scene runs:
+         scene-on or scene-off on <html>. Off for reduced motion and for
+         browsers without WebGL; the static card shows instead. -->
+    <script>
+        (function () {
+            var on = true;
+            try {
+                if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) on = false;
+                if (on) {
+                    var probe = document.createElement('canvas');
+                    on = !!(probe.getContext('webgl2') || probe.getContext('webgl'));
+                }
+            } catch (error) {
+                on = false;
+            }
+            document.documentElement.classList.add(on ? 'scene-on' : 'scene-off');
+        })();
+    </script>
+    <script type="module" src="/home-scene.js"></script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-FMCYFTFPEL"></script>
     <script>
@@ -68,7 +101,7 @@
 
     <meta charset="utf-8">
     <title>GFTV.asia Link Shortener | Global Furry Television</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="description" content="GFTV.asia Link Shortener: the official short link manager for GFTV">
 
     <meta property="og:type" content="website">
@@ -85,7 +118,7 @@
     <meta name="twitter:image:src" content="/gsl-timg.png">
 
     <link rel="stylesheet" href="/style.css">
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#fffef0" />
 
     <!-- Embed Image -->
     <link rel="apple-touch-icon" href="/gsl-180.png">
@@ -206,60 +239,177 @@
     <!-- ===== TOAST CONTAINER ===== -->
     <div id="toast-container"></div>
 
+    <!-- The home page's 3D scene: the link card and the floating shapes.
+         Fixed behind the page, shown only while the home page is. -->
+    <canvas class="home-scene" id="home-scene" aria-hidden="true"></canvas>
+
     <!-- ===== MAIN APP ===== -->
     <main id="app-container">
 
-        <!-- HOME PAGE (public) -->
+        <!-- HOME PAGE (public)
+             A remix of two link shortener layouts: a split hero on a contrasting
+             band with a tabbed demo card overlapping its lower edge, then
+             product cards, a stats row and a closing call to action. The 3D
+             link card (home-scene.js) is drawn over #home-card-anchor; the
+             static card inside it shows whenever the scene is off. -->
         <div id="page-home" class="page">
 
-            <!-- Hero Section -->
-            <section class="home-hero">
-                <div class="home-hero-content">
-                    <h1 class="home-hero-title">Trusted short links from<br>GFTV Officers</h1>
-                    <p class="home-hero-subtitle">gftv.asia short links can only be created by GFTV officers, so you can be sure it's from a trustworthy source.</p>
-
-                    <div class="home-search-box glass-strong">
-                        <span class="home-search-prefix">gftv.asia/</span>
-                        <span class="home-search-slug" id="home-typing-slug"></span>
-                        <span class="home-typing-cursor">|</span>
+            <!-- Hero band -->
+            <section class="home-hero" aria-labelledby="home-hero-title">
+                <div class="home-hero-inner">
+                    <div class="home-hero-content">
+                        <p class="home-hero-eyebrow">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                            The official GFTV link shortener
+                        </p>
+                        <h1 class="home-hero-title" id="home-hero-title">Trusted short links from <em>GFTV officers</em></h1>
+                        <p class="home-hero-subtitle"><strong>gftv.asia</strong> short links can only be created by GFTV officers, so you can be sure it's from a trustworthy source.</p>
+                        <div class="home-hero-actions">
+                            <button class="btn home-cta-btn" onclick="nav('login')">Shorten your links now</button>
+                            <a class="home-hero-guide" href="https://guide.gftv.asia/" target="_blank">
+                                Read the guide
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                            </a>
+                        </div>
+                        <p class="home-hero-note">New GFTV officer? <button type="button" class="home-hero-note-link" onclick="nav('register')">Create an account</button></p>
                     </div>
 
-                    <button class="btn btn-primary home-cta-btn" onclick="nav('login')">Shorten your links now!</button>
+                    <!-- Where the 3D card sits. The static card is the same
+                         card's back, for when the scene is off. -->
+                    <div class="home-card-anchor" id="home-card-anchor">
+                        <div class="home-card-fallback" aria-hidden="true">
+                            <div class="home-card-fallback-top">
+                                <img src="/gftv-flag.png" alt="" width="30" height="20">
+                                <span>gftv.asia</span>
+                            </div>
+                            <div class="home-card-fallback-link"><span>gftv.asia/</span>we-care</div>
+                            <div class="home-card-fallback-badge">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                                Made by a GFTV officer
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Demo card, overlapping the band's lower edge -->
+            <section class="home-demo" aria-label="How a gftv.asia link looks">
+                <div class="home-demo-tabs" role="tablist" aria-label="Demo">
+                    <button type="button" class="home-demo-tab active" role="tab" id="home-demo-tab-link" aria-selected="true" aria-controls="home-demo-panel-link">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                        Short link
+                    </button>
+                    <button type="button" class="home-demo-tab" role="tab" id="home-demo-tab-qr" aria-selected="false" aria-controls="home-demo-panel-qr" tabindex="-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
+                        QR code
+                    </button>
+                </div>
+
+                <div class="home-demo-card">
+                    <div class="home-demo-panel" role="tabpanel" id="home-demo-panel-link" aria-labelledby="home-demo-tab-link">
+                        <h2 class="home-demo-title">From long and messy to short and trusted</h2>
+                        <p class="home-demo-text">Officers turn long addresses into links that are easy to read, remember and check.</p>
+                        <div class="home-demo-field">
+                            <span class="home-demo-label">Long link</span>
+                            <div class="home-demo-box home-demo-box-long">https://globalfurrytv.news.blog/2026/12/06/community-care-week-volunteer-signups/?utm_source=telegram&amp;utm_medium=social</div>
+                        </div>
+                        <div class="home-demo-arrow" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+                        </div>
+                        <div class="home-demo-field">
+                            <span class="home-demo-label">Short link</span>
+                            <div class="home-search-box home-demo-box">
+                                <span class="home-search-prefix">gftv.asia/</span>
+                                <span class="home-search-slug" id="home-typing-slug"></span>
+                                <span class="home-typing-cursor" aria-hidden="true">|</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="home-demo-panel" role="tabpanel" id="home-demo-panel-qr" aria-labelledby="home-demo-tab-qr" hidden>
+                        <div class="home-demo-qr">
+                            <canvas class="home-demo-qr-code" id="home-demo-qr" width="176" height="176" role="img" aria-label="QR code for gftv.asia/we-care"></canvas>
+                            <div>
+                                <h2 class="home-demo-title">A QR code for every link</h2>
+                                <p class="home-demo-text">Every public gftv.asia link comes with a QR code you can scan, download and print on posters, badges and slides.</p>
+                                <p class="home-demo-qr-link" id="home-demo-qr-link">gftv.asia/we-care</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <ul class="home-demo-checks">
+                        <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Created by verified officers</li>
+                        <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Custom back-halves</li>
+                        <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Click analytics</li>
+                    </ul>
                 </div>
             </section>
 
             <!-- Section 1: Features -->
             <section class="home-section">
                 <h2 class="home-section-title">Created for GFTV officers</h2>
+                <p class="home-section-subtitle">Everything an officer needs to share links the community can click with confidence.</p>
                 <div class="home-features-grid">
-                    <div class="home-feature-card glass">
-                        <div class="home-feature-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                        </div>
-                        <h3>Anti-phishing</h3>
+                    <article class="home-feature-card glass">
+                        <p class="home-feature-eyebrow">
+                            <span class="home-feature-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+                            Anti-phishing
+                        </p>
+                        <h3>Links people can trust</h3>
                         <p>Shorten your links with a trustworthy gftv.asia domain, so your users know they are from a GFTV officer.</p>
-                    </div>
-                    <div class="home-feature-card glass">
-                        <div class="home-feature-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                        <div class="home-feature-mock" aria-hidden="true">
+                            <div class="home-mock-pill">
+                                <img src="/gftv-flag.png" alt="" width="21" height="14">
+                                <span>gftv.asia/we-care</span>
+                                <span class="home-mock-check"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                            </div>
                         </div>
-                        <h3>Customised</h3>
+                    </article>
+                    <article class="home-feature-card glass">
+                        <p class="home-feature-eyebrow">
+                            <span class="home-feature-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></span>
+                            Customised
+                        </p>
+                        <h3>Short, memorable, yours</h3>
                         <p>Long URLs are hard to remember and take up space. Create and share short links instead.</p>
-                    </div>
-                    <div class="home-feature-card glass">
-                        <div class="home-feature-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
+                        <div class="home-feature-mock" aria-hidden="true">
+                            <div class="home-mock-stack">
+                                <span class="home-mock-long">globalfurrytv.news.blog/2026/11/apac-meetup-…</span>
+                                <span class="home-mock-pill"><span>gftv.asia/<strong>apac</strong></span></span>
+                            </div>
                         </div>
-                        <h3>File sharing</h3>
+                    </article>
+                    <article class="home-feature-card glass">
+                        <p class="home-feature-eyebrow">
+                            <span class="home-feature-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg></span>
+                            File sharing
+                        </p>
+                        <h3>Share files with one link</h3>
                         <p>Upload your file to share it with anyone, using a customised and trustworthy gftv.asia short link.</p>
-                    </div>
-                    <div class="home-feature-card glass">
-                        <div class="home-feature-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                        <div class="home-feature-mock" aria-hidden="true">
+                            <div class="home-mock-file">
+                                <span class="home-mock-file-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+                                <span class="home-mock-file-name">officer-handbook.pdf<small>2.4 MB</small></span>
+                                <span class="home-mock-pill"><span>gftv.asia/handbook</span></span>
+                            </div>
                         </div>
-                        <h3>Analytics</h3>
+                    </article>
+                    <article class="home-feature-card glass">
+                        <p class="home-feature-eyebrow">
+                            <span class="home-feature-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
+                            Analytics
+                        </p>
+                        <h3>See every click</h3>
                         <p>Want to know how popular your links are? Track each link's click rate through our web interface.</p>
-                    </div>
+                        <div class="home-feature-mock" aria-hidden="true">
+                            <div class="home-mock-chart">
+                                <div class="home-mock-bars">
+                                    <span style="--h:38%"></span><span style="--h:52%"></span><span style="--h:44%"></span><span style="--h:70%"></span><span style="--h:61%"></span><span style="--h:86%"></span><span style="--h:100%"></span>
+                                </div>
+                                <div class="home-mock-total"><strong>1,204</strong> clicks this week</div>
+                            </div>
+                        </div>
+                    </article>
                 </div>
             </section>
 
@@ -267,34 +417,50 @@
             <section class="home-section home-stats-section">
                 <h2 class="home-section-title">The official link shortener for Global Furry Television</h2>
                 <div class="home-stats-grid" id="home-stats-grid">
-                    <div class="home-stat-card glass-strong">
+                    <div class="home-stat-card">
+                        <span class="home-stat-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
                         <div class="home-stat-number" id="home-stat-officers">–</div>
                         <div class="home-stat-label">GFTV OFFICERS ONBOARD</div>
                     </div>
-                    <div class="home-stat-card glass-strong">
+                    <div class="home-stat-card">
+                        <span class="home-stat-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
                         <div class="home-stat-number" id="home-stat-links">–</div>
                         <div class="home-stat-label">SHORT LINKS CREATED</div>
                     </div>
-                    <div class="home-stat-card glass-strong">
+                    <div class="home-stat-card">
+                        <span class="home-stat-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 9 5 12 1.8-5.2L21 14Z"/><path d="M7.2 2.2 8 5.1"/><path d="m5.1 8-2.9-.8"/><path d="M14 4.1 12 6"/><path d="m6 12-1.9 2"/></svg></span>
                         <div class="home-stat-number" id="home-stat-clicks">–</div>
                         <div class="home-stat-label">CLICKS</div>
                     </div>
                 </div>
             </section>
 
+            <!-- Closing call to action -->
+            <section class="home-closing">
+                <div class="home-closing-inner">
+                    <h2>Share links your community can trust</h2>
+                    <p>Sign in with your officer account to start creating gftv.asia short links.</p>
+                    <button class="btn home-cta-btn" onclick="nav('login')">Get started</button>
+                </div>
+            </section>
+
             <!-- Footer -->
             <footer class="home-footer">
                 <div class="home-footer-inner">
-                    <div class="home-footer-left">Made with <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="none" aria-hidden="true" style="vertical-align:-2px"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span class="sr-only">love</span> by GFTV</div>
-                    <div class="home-footer-right">
-                        <div class="home-footer-links">
-                            <a href="https://guide.gftv.asia/" target="_blank">FAQ</a>
-                            <a href="https://gftv.asia/user-support" target="_blank">Help us improve</a>
-                            <a href="https://guide.gftv.asia/legal/privacy" target="_blank">Privacy</a>
-                            <a href="https://guide.gftv.asia/legal/terms-of-use" target="_blank">Terms of Use</a>
-                        </div>
-                        <div class="home-footer-copy">&copy; 2026 Global Furry Television International</div>
+                    <div class="home-footer-brand">
+                        <span class="home-footer-name">gftv.asia</span>
+                        <span class="home-footer-tagline">Trusted short links from GFTV officers</span>
                     </div>
+                    <div class="home-footer-links">
+                        <a href="https://guide.gftv.asia/" target="_blank">FAQ</a>
+                        <a href="https://gftv.asia/user-support" target="_blank">Help us improve</a>
+                        <a href="https://guide.gftv.asia/legal/privacy" target="_blank">Privacy</a>
+                        <a href="https://guide.gftv.asia/legal/terms-of-use" target="_blank">Terms of Use</a>
+                    </div>
+                </div>
+                <div class="home-footer-base">
+                    <div class="home-footer-left">Made with <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="none" aria-hidden="true" style="vertical-align:-2px"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span class="sr-only">love</span> by GFTV</div>
+                    <div class="home-footer-copy">&copy; 2026 Global Furry Television International</div>
                 </div>
             </footer>
         </div>

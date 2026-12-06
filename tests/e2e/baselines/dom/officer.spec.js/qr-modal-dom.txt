@@ -1,4 +1,4 @@
-html[data-color-theme=classic][data-mode=light][data-mode-preference=light]
+html[data-color-theme=hellotheme][data-mode=light][data-mode-preference=light]
 body
   div#officialBar.gov-bar
     div.gov-bar-inner
@@ -73,6 +73,7 @@ body
       button.nav-btn
         svg
   div#toast-container
+  canvas#home-scene.home-scene (hidden)
   main#app-container
     div#page-home.page …
     div#page-login.page …

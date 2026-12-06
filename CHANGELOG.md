@@ -6,6 +6,26 @@ Versions follow date-based release codes in the format `YYYY.MM.DD`. If multiple
 
 ---
 
+#### [2026.12.06](https://github.com/augy-studios/gftv-redirects-portal/compare/2026.04.17...2026.12.06)
+
+> 6 December 2026
+
+**Home Page Redesign with 3D, Hellotheme by Default**
+
+- Make Hellotheme the default colour theme. Classic used to be saved on every first visit whether or not it was picked, so a stored Classic is moved to Hellotheme once (flag `gftv-gftvlinks.defaultThemeSwitched`); a Classic picked after that is kept
+- Redesign the home page: a split hero on a theme-coloured band, a tabbed demo card (Short link / QR code) overlapping its lower edge, feature cards with small previews, a stats row with icons, a closing call to action and a two-row footer
+- The demo card's QR code tab draws its QR code the same way as the dashboard (black on white, high error correction, GFTV logo in the middle), through a shared `drawQrWithLogo()` that the dashboard's QR image now uses too
+- Add a 3D link card to the hero (Three.js, vendored in `vendor/`): its front shows a long address, and it turns over to the short gftv.asia link and its QR code once it reaches the middle of the screen. While it turns, the hero holds still (`position: sticky` on `.home-hero-inner`, with the scroll room added by `.home-hero::after`; both sized by `home-scene.js`), so the card stays in full view below the navigation bar, then the page scrolls on. Nothing pins when the scene is off
+- Add faint 3D shapes (chain links, rings, discs, cubes) floating below the hero, with depth parallax as the page scrolls
+- Follow the colour theme and mode in the band, the 3D card and the shapes; add `--hero-band`, `--hero-band-text`, `--hero-band-muted` and `--scene-shape-opacity` tokens to all four theme blocks
+- Replace the 3D card with a still card when reduced motion is on or WebGL is unavailable
+- Draw the page edge to edge on phones (`viewport-fit=cover`), as the GFTV hellosite does, so the banner, navigation bar and content keep clear of a landscape notch. The official banner keeps its slim 6px padding in phone browsers, where some report a top safe-area inset without drawing under the status bar, and adds the safe-area top padding from `gftv-official.md` only in the installed app (`display-mode: standalone` or `fullscreen`)
+- Fix sideways scrolling on narrow phones, caused by the feature card grid not shrinking below its content
+- Fix the sticky navigation bar sitting partly off the top of the screen on narrow phones once scrolled (a side effect of the sideways overflow)
+- Precache the 3D scene and Three.js in the service worker (`VERSION` v17)
+
+---
+
 #### [2026.04.17](https://github.com/augy-studios/gftv-redirects-portal/compare/2026.04.15...2026.04.17)
 
 > 17 April 2026

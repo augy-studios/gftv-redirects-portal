@@ -6,6 +6,31 @@ Versions follow date-based release codes in the format `YYYY.MM.DD`.
 
 ***
 
+## 2026.12.06: A New Home Page and Hellotheme by Default
+
+**Released:** 6 December 2026
+
+The gftv.asia home page has been redesigned, with a touch of 3D.
+
+**What's new**
+
+* **Hellotheme by default**: the yellow Hellotheme is now the portal's default look. If you were on Classic, you'll see Hellotheme once after this update; switch back any time in **Appearance**, and your choice is kept from then on.
+* **3D link card**: a card in the hero shows a long, messy web address. Scroll down and, once it reaches the middle of the screen, the page holds still while it turns over to show the short gftv.asia link and its QR code, then carries on scrolling.
+* **Demo card**: shows a long link becoming a short gftv.asia link. Its **QR code** tab shows the QR code for the link.
+* **Feature cards**: anti-phishing, custom links, file sharing and analytics, each with a small preview.
+* **Stats**: GFTV officers onboard, short links created and total clicks, in one row.
+* **Themes**: the new design follows your colour theme and light or dark mode, the 3D card included.
+
+**Fixes on phones**
+
+* The official banner stays slim in phone browsers, and in the installed app it sits clear of the status bar.
+* The home page no longer scrolls sideways on narrow screens.
+* The navigation bar stays fully on screen at the top as you scroll.
+
+If your device is set to reduce motion, the 3D card is replaced by a still card.
+
+***
+
 ## 2026.04.15: Directory Search & Filter Enhancements
 
 **Released:** 15 April 2026

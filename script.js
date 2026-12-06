@@ -35,7 +35,9 @@ import { registerServiceWorker } from './sw-update.js';
 // ===== STATE =====
 const COLOR_THEME_KEY = 'gftv-gftvlinks.colorTheme';
 const MODE_KEY = 'gftv-gftvlinks.mode';
-const DEFAULT_COLOR_THEME = 'classic';
+// Hellotheme since 6 December 2026. Keep in step with the pre-paint script in
+// index.html, which also moves a stored 'classic' to Hellotheme once.
+const DEFAULT_COLOR_THEME = 'hellotheme';
 const DEFAULT_MODE = 'light';
 
 let state = {
@@ -2580,8 +2582,66 @@ function setupDeleteAccount() {
 
 // ===== HOME PAGE =====
 function initHomePage() {
+    initHomeDemoTabs();
     startTypingAnimation();
     loadHomeStats();
+}
+
+// The demo card's two tabs, Short link and QR code. Wired once; arrow keys
+// move between the tabs, as the tabs pattern expects.
+let homeDemoTabsReady = false;
+function initHomeDemoTabs() {
+    if (homeDemoTabsReady) return;
+    const tabs = Array.from(document.querySelectorAll('.home-demo-tab'));
+    if (tabs.length === 0) return;
+    homeDemoTabsReady = true;
+
+    function select(tab, moveFocus) {
+        tabs.forEach(otherTab => {
+            const isSelected = otherTab === tab;
+            otherTab.classList.toggle('active', isSelected);
+            otherTab.setAttribute('aria-selected', String(isSelected));
+            otherTab.tabIndex = isSelected ? 0 : -1;
+            const panel = document.getElementById(otherTab.getAttribute('aria-controls'));
+            if (panel) panel.hidden = !isSelected;
+        });
+        if (moveFocus) tab.focus();
+        if (tab.id === 'home-demo-tab-qr') drawHomeDemoQr(homeDemoQrSlug);
+    }
+
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => select(tab, false));
+        tab.addEventListener('keydown', event => {
+            if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+            event.preventDefault();
+            const step = event.key === 'ArrowRight' ? 1 : -1;
+            select(tabs[(index + step + tabs.length) % tabs.length], true);
+        });
+    });
+}
+
+// The QR tab follows the typing animation: it shows the last slug typed out
+// in full, drawn the same way as the dashboard's QR codes (black on white,
+// with the GFTV logo in the middle), and only while the tab is open. The
+// canvas is drawn at the screen's pixel density so the logo stays sharp.
+let homeDemoQrSlug = 'we-care';
+let homeDemoQrDraw = 0;
+async function drawHomeDemoQr(slug) {
+    homeDemoQrSlug = slug;
+    const label = document.getElementById('home-demo-qr-link');
+    if (label) label.textContent = 'gftv.asia/' + slug;
+    const qrCanvas = document.getElementById('home-demo-qr');
+    if (!qrCanvas || !window.QRious) return;
+    const panel = document.getElementById('home-demo-panel-qr');
+    if (panel && panel.hidden) return;
+    const draw = ++homeDemoQrDraw;
+    const logo = await loadQrLogo();
+    if (draw !== homeDemoQrDraw) return;
+    const size = Math.round(176 * Math.min(window.devicePixelRatio || 1, 3));
+    if (qrCanvas.width !== size) qrCanvas.width = size;
+    if (qrCanvas.height !== size) qrCanvas.height = size;
+    drawQrWithLogo(qrCanvas.getContext('2d'), 'https://gftv.asia/' + slug, 0, 0, size, logo);
+    qrCanvas.setAttribute('aria-label', 'QR code for gftv.asia/' + slug);
 }
 
 // The home page's typing effect: types out each example slug a letter at a
@@ -2617,6 +2677,7 @@ function startTypingAnimation() {
             characterIndex++;
             slugElement.textContent = currentSlug.slice(0, characterIndex);
             if (characterIndex === currentSlug.length) {
+                drawHomeDemoQr(currentSlug);
                 isDeleting = true;
                 pauseCounter = 20; // Pause before deleting (~1.4s at 70ms interval)
             }
@@ -2771,6 +2832,49 @@ function setupHamburger() {
 }
 
 // ===== QR CODE MODAL =====
+// The GFTV logo that sits in the middle of every QR code, loaded once and
+// shared. Resolves to null if the file can't be loaded (and tries again next
+// time), so QR codes are drawn without it.
+let qrLogoPromise = null;
+function loadQrLogo() {
+    if (!qrLogoPromise) {
+        qrLogoPromise = new Promise(resolve => {
+            const logoImage = new Image();
+            logoImage.onload = () => resolve(logoImage);
+            logoImage.onerror = () => {
+                qrLogoPromise = null;
+                resolve(null);
+            };
+            logoImage.src = '/gsl-qr.png';
+        });
+    }
+    return qrLogoPromise;
+}
+
+// Draws a QR code black on white at (x, y), with high error correction so
+// the logo can cover its middle on a white square (level H allows about 30%
+// to be covered). Used by the dashboard's QR codes and the home page demo.
+function drawQrWithLogo(context, url, x, y, size, logo) {
+    const qrCanvas = document.createElement('canvas');
+    new window.QRious({
+        element: qrCanvas,
+        value: url,
+        size,
+        background: '#ffffff',
+        foreground: '#000000',
+        level: 'H'
+    });
+    context.drawImage(qrCanvas, x, y, size, size);
+    if (!logo) return;
+    const logoSize = Math.round(size * 0.22);
+    const logoPadding = Math.round(size * 5 / 280);
+    const logoX = x + (size - logoSize) / 2;
+    const logoY = y + (size - logoSize) / 2;
+    context.fillStyle = '#ffffff';
+    context.fillRect(logoX - logoPadding, logoY - logoPadding, logoSize + logoPadding * 2, logoSize + logoPadding * 2);
+    context.drawImage(logo, logoX, logoY, logoSize, logoSize);
+}
+
 // Draws the QR code image for a short link on a canvas: a white card with
 // the QR code (high error correction, so the GFTV logo can sit in the middle)
 // and the URL underneath, wrapped to the QR code's width. Without the logo
@@ -2806,17 +2910,8 @@ async function createQrCompositeImage(url) {
     const totalWidth = qrSize + paddingX * 2;
     const totalHeight = paddingTop + qrSize + paddingGap + textBlockHeight + paddingBottom;
 
-    // Generate QR code using QRious (exposes window.QRious)
     if (!window.QRious) throw new Error('QRious library not loaded');
-    const qrCanvas = document.createElement('canvas');
-    new window.QRious({
-        element: qrCanvas,
-        value: url,
-        size: qrSize,
-        background: '#ffffff',
-        foreground: '#000000',
-        level: 'H'
-    });
+    const logo = await loadQrLogo();
 
     // Build composite canvas
     const canvas = document.createElement('canvas');
@@ -2828,24 +2923,7 @@ async function createQrCompositeImage(url) {
     canvasContext.fillStyle = '#ffffff';
     canvasContext.fillRect(0, 0, totalWidth, totalHeight);
 
-    canvasContext.drawImage(qrCanvas, paddingX, paddingTop, qrSize, qrSize);
-
-    // Overlay center logo (level H error correction allows ~30% occlusion)
-    try {
-        const logo = await new Promise((resolve, reject) => {
-            const logoImage = new Image();
-            logoImage.onload = () => resolve(logoImage);
-            logoImage.onerror = reject;
-            logoImage.src = '/gsl-qr.png';
-        });
-        const logoSize = Math.round(qrSize * 0.22);
-        const logoPadding = 5;
-        const logoX = paddingX + (qrSize - logoSize) / 2;
-        const logoY = paddingTop + (qrSize - logoSize) / 2;
-        canvasContext.fillStyle = '#ffffff';
-        canvasContext.fillRect(logoX - logoPadding, logoY - logoPadding, logoSize + logoPadding * 2, logoSize + logoPadding * 2);
-        canvasContext.drawImage(logo, logoX, logoY, logoSize, logoSize);
-    } catch { /* skip logo if image unavailable */ }
+    drawQrWithLogo(canvasContext, url, paddingX, paddingTop, qrSize, logo);
 
     canvasContext.fillStyle = '#111111';
     canvasContext.font = `bold ${fontSize}px 'Courier New', monospace`;

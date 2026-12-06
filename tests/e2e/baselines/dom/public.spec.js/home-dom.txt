@@ -1,4 +1,4 @@
-html[data-color-theme=classic][data-mode=light][data-mode-preference=light]
+html[data-color-theme=hellotheme][data-mode=light][data-mode-preference=light]
 body
   div#officialBar.gov-bar
     div.gov-bar-inner
@@ -48,65 +48,166 @@ body
       button.nav-btn
       button.nav-btn
   div#toast-container
+  canvas#home-scene.home-scene (hidden)
   main#app-container
     div#page-home.active.page
       section.home-hero
-        div.home-hero-content
-          h1.home-hero-title
-            br
-          p.home-hero-subtitle
-          div.glass-strong.home-search-box
-            span.home-search-prefix
-            span#home-typing-slug.home-search-slug
-            span.home-typing-cursor
-          button.btn.btn-primary.home-cta-btn
+        div.home-hero-inner
+          div.home-hero-content
+            p.home-hero-eyebrow
+              svg
+            h1#home-hero-title.home-hero-title
+              em
+            p.home-hero-subtitle
+              strong
+            div.home-hero-actions
+              button.btn.home-cta-btn
+              a.home-hero-guide
+                svg
+            p.home-hero-note
+              button.home-hero-note-link
+          div#home-card-anchor.home-card-anchor
+            div.home-card-fallback
+              div.home-card-fallback-top
+                img
+                span
+              div.home-card-fallback-link
+                span
+              div.home-card-fallback-badge
+                svg
+      section.home-demo
+        div.home-demo-tabs
+          button#home-demo-tab-link.active.home-demo-tab
+            svg
+          button#home-demo-tab-qr.home-demo-tab
+            svg
+        div.home-demo-card
+          div#home-demo-panel-link.home-demo-panel
+            h2.home-demo-title
+            p.home-demo-text
+            div.home-demo-field
+              span.home-demo-label
+              div.home-demo-box.home-demo-box-long
+            div.home-demo-arrow
+              svg
+            div.home-demo-field
+              span.home-demo-label
+              div.home-demo-box.home-search-box
+                span.home-search-prefix
+                span#home-typing-slug.home-search-slug
+                span.home-typing-cursor
+          div#home-demo-panel-qr.home-demo-panel (hidden)
+            div.home-demo-qr
+              canvas#home-demo-qr.home-demo-qr-code
+              div
+                h2.home-demo-title
+                p.home-demo-text
+                p#home-demo-qr-link.home-demo-qr-link
+          ul.home-demo-checks
+            li
+              svg
+            li
+              svg
+            li
+              svg
       section.home-section
         h2.home-section-title
+        p.home-section-subtitle
         div.home-features-grid
-          div.glass.home-feature-card
-            div.home-feature-icon
-              svg
+          article.glass.home-feature-card
+            p.home-feature-eyebrow
+              span.home-feature-icon
+                svg
             h3
             p
-          div.glass.home-feature-card
-            div.home-feature-icon
-              svg
+            div.home-feature-mock
+              div.home-mock-pill
+                img
+                span
+                span.home-mock-check
+                  svg
+          article.glass.home-feature-card
+            p.home-feature-eyebrow
+              span.home-feature-icon
+                svg
             h3
             p
-          div.glass.home-feature-card
-            div.home-feature-icon
-              svg
+            div.home-feature-mock
+              div.home-mock-stack
+                span.home-mock-long
+                span.home-mock-pill
+                  span
+                    strong
+          article.glass.home-feature-card
+            p.home-feature-eyebrow
+              span.home-feature-icon
+                svg
             h3
             p
-          div.glass.home-feature-card
-            div.home-feature-icon
-              svg
+            div.home-feature-mock
+              div.home-mock-file
+                span.home-mock-file-icon
+                  svg
+                span.home-mock-file-name
+                  small
+                span.home-mock-pill
+                  span
+          article.glass.home-feature-card
+            p.home-feature-eyebrow
+              span.home-feature-icon
+                svg
             h3
             p
+            div.home-feature-mock
+              div.home-mock-chart
+                div.home-mock-bars
+                  span
+                  span
+                  span
+                  span
+                  span
+                  span
+                  span
+                div.home-mock-total
+                  strong
       section.home-section.home-stats-section
         h2.home-section-title
         div#home-stats-grid.home-stats-grid
-          div.glass-strong.home-stat-card
+          div.home-stat-card
+            span.home-stat-icon
+              svg
             div#home-stat-officers.home-stat-number
             div.home-stat-label
-          div.glass-strong.home-stat-card
+          div.home-stat-card
+            span.home-stat-icon
+              svg
             div#home-stat-links.home-stat-number
             div.home-stat-label
-          div.glass-strong.home-stat-card
+          div.home-stat-card
+            span.home-stat-icon
+              svg
             div#home-stat-clicks.home-stat-number
             div.home-stat-label
+      section.home-closing
+        div.home-closing-inner
+          h2
+          p
+          button.btn.home-cta-btn
       footer.home-footer
         div.home-footer-inner
+          div.home-footer-brand
+            span.home-footer-name
+            span.home-footer-tagline
+          div.home-footer-links
+            a
+            a
+            a
+            a
+        div.home-footer-base
           div.home-footer-left
             svg
             span.sr-only
-          div.home-footer-right
-            div.home-footer-links
-              a
-              a
-              a
-              a
-            div.home-footer-copy
+          div.home-footer-copy
     div#page-login.page …
     div#page-register.page …
     div#page-pending.page …
