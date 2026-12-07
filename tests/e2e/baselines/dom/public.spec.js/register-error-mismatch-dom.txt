@@ -26,7 +26,6 @@ body
   header.site-header
     nav#navbar
       a.nav-brand
-        span.brand-dot
       div#nav-links.nav-links
         button.nav-btn-outline
         button.nav-btn-outline

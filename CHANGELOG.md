@@ -6,6 +6,17 @@ Versions follow date-based release codes in the format `YYYY.MM.DD`. If multiple
 
 ---
 
+#### [2026.12.07](https://github.com/augy-studios/gftv-redirects-portal/compare/2026.12.06...2026.12.07)
+
+> 7 December 2026
+
+**Navigation Bar Title Without the Pulsing Dot**
+
+- Remove the animated pulsing dot before "GFTV Link Shortener" in the navigation bar on all pages, with its `.brand-dot` style and the `pulse` keyframes
+- Bump the service worker `VERSION` to v19
+
+---
+
 #### [2026.12.06](https://github.com/augy-studios/gftv-redirects-portal/compare/2026.04.17...2026.12.06)
 
 > 6 December 2026
