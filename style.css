@@ -2613,7 +2613,7 @@ body:has(#page-home.active) {
 .home-photos-reel {
   display: flex;
   width: max-content;
-  animation: home-photos-slide 70s linear infinite;
+  animation: home-photos-slide 35s linear infinite;
 }
 
 .home-photos-viewport:hover .home-photos-reel {

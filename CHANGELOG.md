@@ -16,7 +16,7 @@ Versions follow date-based release codes in the format `YYYY.MM.DD`. If multiple
 - Fill the empty lower part of the hero with a slowly sliding row of photos from past GFTV meets (the gallery on hello.globalfurry.tv), as small framed cards with their captions, and a link to HelloSpot. The row sits inside the sticky hero, so it stays in view while the 3D card turns, stops on hover and stands still with reduced motion
 - Self-host the photos as 400px WebP copies in `images/meets/` (about 220 KB in all) and precache them in the service worker
 - Retake the manifest screenshots of the home page
-- Bump the service worker `VERSION` to v20
+- Bump the service worker `VERSION` to v21
 
 ---
 
