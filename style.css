@@ -153,11 +153,10 @@ a:active {
   --chart-3: #b0bec8;
   --chart-4: #e2e8ec;
   --heat-rgb: 45, 64, 87;
-  /* home page hero and closing bands, and the 3D scene's shapes */
+  /* home page hero and closing bands */
   --hero-band: #23272e;
   --hero-band-text: #ffffff;
   --hero-band-muted: #c8ced6;
-  --scene-shape-opacity: 0.22;
 }
 
 :root[data-color-theme="classic"][data-mode="dark"] {
@@ -214,11 +213,10 @@ a:active {
   --chart-3: #6d8299;
   --chart-4: #3d4c5c;
   --heat-rgb: 168, 196, 224;
-  /* home page hero and closing bands, and the 3D scene's shapes */
+  /* home page hero and closing bands */
   --hero-band: #202020;
   --hero-band-text: #f5f5f5;
   --hero-band-muted: #bdbdbd;
-  --scene-shape-opacity: 0.2;
 }
 
 :root[data-color-theme="hellotheme"][data-mode="light"] {
@@ -275,13 +273,12 @@ a:active {
   --chart-3: #b0bec8;
   --chart-4: #e2e8ec;
   --heat-rgb: 45, 64, 87;
-  /* home page hero and closing bands, and the 3D scene's shapes. A soft
+  /* home page hero and closing bands. A soft
      butter rather than the brand yellow itself: #fedc00 across a whole band
      glares. */
   --hero-band: #fff4bf;
   --hero-band-text: #2a2000;
   --hero-band-muted: #6a5a00;
-  --scene-shape-opacity: 0.2;
 }
 
 :root[data-color-theme="hellotheme"][data-mode="dark"] {
@@ -338,11 +335,10 @@ a:active {
   --chart-3: #6d8299;
   --chart-4: #3d4c5c;
   --heat-rgb: 168, 196, 224;
-  /* home page hero and closing bands, and the 3D scene's shapes */
+  /* home page hero and closing bands */
   --hero-band: #241f0c;
   --hero-band-text: #f5f0dc;
   --hero-band-muted: #c4ba8e;
-  --scene-shape-opacity: 0.2;
 }
 /* ===== RESET & BASE ===== */
 *,

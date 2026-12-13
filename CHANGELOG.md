@@ -15,8 +15,9 @@ Versions follow date-based release codes in the format `YYYY.MM.DD`. If multiple
 - Soften the home page's hero and closing bands in Hellotheme light from the brand yellow `#fedc00`, which glared across a whole band, to a soft butter `#fff4bf` (`--hero-band`), with `--hero-band-muted` darkened to `#6a5a00` to keep its contrast. Nothing else in the theme changes
 - Fill the empty lower part of the hero with a slowly sliding row of photos from past GFTV meets (the gallery on hello.globalfurry.tv), as small framed cards with their captions, and a link to HelloSpot. The row sits inside the sticky hero, so it stays in view while the 3D card turns, stops on hover and stands still with reduced motion
 - Self-host the photos as 400px WebP copies in `images/meets/` (about 220 KB in all) and precache them in the service worker
+- Make the shapes floating down the home page solid, glossy 3D objects, as in the OneLink hero: chain links, stars, hearts, balls, rings, pills and faceted gems in GFTV red, yellow, green and blue (`MeshStandardMaterial`, with a warm sky light, a key light and a cool rim light), instead of faint flat discs, rings and cubes in the theme's colours. On phones they peek in from the sides, clear of the text. The `--scene-shape-opacity` token is gone
 - Retake the manifest screenshots of the home page
-- Bump the service worker `VERSION` to v21
+- Bump the service worker `VERSION` to v22
 
 ---
 

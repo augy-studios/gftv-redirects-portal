@@ -12,6 +12,7 @@ Versions follow date-based release codes in the format `YYYY.MM.DD`.
 
 * **Softer yellow**: in Hellotheme light mode, the home page's top and bottom bands are now a soft butter yellow instead of the bright brand yellow, so they're easier on the eyes.
 * **Photos from past meets**: a row of photos from past GFTV meets slides slowly along the bottom of the hero, with a link to HelloSpot for more. Hover over it to stop it. If your device is set to reduce motion, the row stands still.
+* **Real 3D shapes**: the shapes floating down the home page are now solid, shiny 3D objects in GFTV's red, yellow, green and blue: chain links, stars, hearts, balls, rings, pills and gems.
 
 ***
 

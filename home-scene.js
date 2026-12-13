@@ -16,8 +16,10 @@
 //                   stays in full view, clear of the navigation bar. It leans
 //                   a little towards the pointer, and rocks gently at the top
 //                   of the page to show it can turn.
-//   the shapes      chain links, rings, discs and cubes floating at different
-//                   depths down the whole page, faint, behind everything.
+//   the shapes      solid, glossy 3D shapes in GFTV's red, yellow, green and
+//                   blue (chain links, stars, hearts, balls, rings, pills and
+//                   gems, as in the OneLink hero), floating and turning at
+//                   different depths down the page, behind everything.
 //
 // Everything that should follow the theme is read from the stylesheet's
 // tokens, and redrawn when the colour theme or mode changes.
@@ -28,22 +30,21 @@
 // drawn, and comes back if WebGL is lost.
 
 import {
+  CapsuleGeometry,
   Color,
   DirectionalLight,
-  DoubleSide,
   ExtrudeGeometry,
   Group,
   HemisphereLight,
+  IcosahedronGeometry,
   Mesh,
   MeshBasicMaterial,
-  MeshLambertMaterial,
-  BoxGeometry,
-  CircleGeometry,
+  MeshStandardMaterial,
   PerspectiveCamera,
-  RingGeometry,
   Scene,
   Shape,
   ShapeGeometry,
+  SphereGeometry,
   SRGBColorSpace,
   CanvasTexture,
   TorusGeometry,
@@ -452,45 +453,65 @@ const FURTHEST = -1.6;
 // One shape per this many pixels of page.
 const SHAPE_SPACING = 300;
 
+// GFTV's red, yellow, green and blue, as on the hello site and OneLink. The
+// shapes keep them in every colour theme and mode.
+const GFTV_COLOURS = ['#ff0000', '#fedc00', '#16ae1a', '#0090ff'];
+
+function starShape(points, outer, inner) {
+  const shape = new Shape();
+  for (let index = 0; index <= points * 2; index++) {
+    const radius = index % 2 === 0 ? outer : inner;
+    const angle = (index / (points * 2)) * Math.PI * 2 + Math.PI / 2;
+    if (index === 0) shape.moveTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+    else shape.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+  }
+  return shape;
+}
+
+function heartShape(size) {
+  const shape = new Shape();
+  shape.moveTo(0, -size);
+  shape.bezierCurveTo(size * 0.2, -size * 0.7, size * 1.2, -size * 0.2, size * 1.05, size * 0.35);
+  shape.bezierCurveTo(size * 0.95, size * 0.85, size * 0.3, size * 0.95, 0, size * 0.45);
+  shape.bezierCurveTo(-size * 0.3, size * 0.95, -size * 0.95, size * 0.85, -size * 1.05, size * 0.35);
+  shape.bezierCurveTo(-size * 1.2, -size * 0.2, -size * 0.2, -size * 0.7, 0, -size);
+  return shape;
+}
+
+// A flat outline made solid, with rounded edges.
+function puffed(shape, depth) {
+  const geometry = new ExtrudeGeometry(shape, {
+    depth, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.05, bevelSegments: 4, curveSegments: 18,
+  });
+  geometry.center();
+  return geometry;
+}
+
+// Each about one unit across, so a shape's scale is its size in pixels.
 function shapeGeometries() {
-  const link = new TorusGeometry(0.42, 0.11, 16, 48);
+  const link = new TorusGeometry(0.34, 0.13, 20, 48);
   link.scale(1.45, 1, 1);
-  const half = new CircleGeometry(0.5, 48, 0, Math.PI);
-  half.translate(0, -0.2, 0);
   return {
     link,
-    ring: new RingGeometry(0.3, 0.5, 48),
-    disc: new CircleGeometry(0.5, 48),
-    half,
-    cube: new BoxGeometry(0.62, 0.62, 0.62),
+    star: puffed(starShape(5, 0.5, 0.24), 0.18),
+    heart: puffed(heartShape(0.42), 0.2),
+    ball: new SphereGeometry(0.4, 32, 24),
+    ring: new TorusGeometry(0.34, 0.14, 20, 48),
+    pill: new CapsuleGeometry(0.2, 0.5, 8, 20),
+    gem: new IcosahedronGeometry(0.42, 0),
   };
 }
-const SHAPE_KINDS = ['link', 'ring', 'disc', 'half', 'cube', 'link'];
+const SHAPE_KINDS = ['link', 'star', 'heart', 'ball', 'ring', 'pill', 'gem', 'link'];
 
 class Shapes {
   constructor(scene) {
     this.group = new Group();
     scene.add(this.group);
     this.geometries = shapeGeometries();
-    this.materials = [];
+    // Glossy and opaque, as on OneLink; the gems get flat facets.
+    this.materials = GFTV_COLOURS.map((colour) => new MeshStandardMaterial({ color: colour, roughness: 0.32, metalness: 0.08 }));
+    this.facetedMaterials = GFTV_COLOURS.map((colour) => new MeshStandardMaterial({ color: colour, roughness: 0.32, metalness: 0.08, flatShading: true }));
     this.meshes = [];
-  }
-
-  setTheme() {
-    const background = token('--bg', '#ffffff');
-    const palette = [token('--link', '#EF3340'), token('--chart-1', '#2d4057'), token('--chart-2', '#7c8ea0')];
-    if (root.getAttribute('data-color-theme') === 'hellotheme') palette.push(token('--brand-darker', '#ccb000'));
-    const opacity = Number.parseFloat(token('--scene-shape-opacity', '0.18')) || 0.18;
-    this.materials = palette.map((colour) => new MeshLambertMaterial({
-      color: opaque(colour, background),
-      transparent: true,
-      opacity,
-      depthWrite: false,
-      side: DoubleSide,
-    }));
-    for (const mesh of this.meshes) {
-      mesh.material = this.materials[mesh.userData.colour % this.materials.length];
-    }
   }
 
   layout(view) {
@@ -507,19 +528,21 @@ class Shapes {
       // How much larger the scene is at this depth than on the screen.
       const scale = (view.distance - z) / view.distance;
       const side = index % 2 === 0 ? -1 : 1;
-      // Kept to the margins on wide screens, so the shapes frame the content.
-      const edge = narrow ? 0.25 + random() * 0.25 : 0.34 + random() * 0.14;
+      // Kept to the margins on wide screens, so the shapes frame the content;
+      // on phones they peek in from the sides, clear of the text.
+      const edge = narrow ? 0.42 + random() * 0.1 : 0.34 + random() * 0.14;
       let moment = (index + random() * 0.6) / count * Math.max(1, view.maxScroll);
       const offset = (random() - 0.5) * view.height * 0.7;
-      const size = (narrow ? 36 : 54) + random() * (narrow ? 50 : 90);
+      const size = (narrow ? 30 : 46) + random() * (narrow ? 34 : 64);
       // Kept below the hero band, so the card is the hero's only 3D part. At
       // scroll s a shape shows at height/2 + (moment - s) / scale + offset;
       // at the top of the page that must clear the band's lower edge.
       moment = Math.max(moment, (view.heroBottom + size - view.height / 2 - offset) * scale);
       const kind = SHAPE_KINDS[Math.floor(random() * SHAPE_KINDS.length)];
 
-      const colour = Math.floor(random() * 4);
-      const mesh = new Mesh(this.geometries[kind], this.materials[colour % Math.max(1, this.materials.length)]);
+      const colour = Math.floor(random() * GFTV_COLOURS.length);
+      const materials = kind === 'gem' ? this.facetedMaterials : this.materials;
+      const mesh = new Mesh(this.geometries[kind], materials[colour]);
       mesh.position.set(side * edge * view.width * scale, -(moment + view.height / 2) - offset * scale, z);
       mesh.scale.setScalar(size * scale);
       mesh.rotation.set(random() * Math.PI, random() * Math.PI, random() * Math.PI);
@@ -531,7 +554,6 @@ class Shapes {
         spin: { x: (random() - 0.5) * 0.5, y: (random() - 0.5) * 0.6, z: (random() - 0.5) * 0.3 },
         base: { x: mesh.rotation.x, y: mesh.rotation.y, z: mesh.rotation.z },
       };
-      mesh.renderOrder = -1;
       this.group.add(mesh);
       this.meshes.push(mesh);
     }
@@ -577,10 +599,16 @@ function start() {
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 1, 10000);
-  scene.add(new HemisphereLight(0xffffff, 0x8a8a8a, 2.2));
-  const sun = new DirectionalLight(0xffffff, 1.6);
-  sun.position.set(0.4, 1, 0.8);
-  scene.add(sun);
+  // The lights only reach the shapes: the card's materials are unlit. A warm
+  // sky, a key light from the upper right and a cool rim from behind, as on
+  // OneLink, so the shapes read as solid and glossy.
+  scene.add(new HemisphereLight('#fff7e0', '#3a2a60', 1.6));
+  const key = new DirectionalLight(0xffffff, 2.4);
+  key.position.set(0.5, 0.75, 1);
+  scene.add(key);
+  const rim = new DirectionalLight('#85f4ff', 1.4);
+  rim.position.set(-0.75, -0.25, -0.5);
+  scene.add(rim);
 
   const shapes = new Shapes(scene);
   const card = new LinkCard(scene);
@@ -651,7 +679,6 @@ function start() {
 
   function applyTheme() {
     card.setTheme();
-    shapes.setTheme();
   }
 
   let last = performance.now();
