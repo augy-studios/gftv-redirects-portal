@@ -275,10 +275,12 @@ a:active {
   --chart-3: #b0bec8;
   --chart-4: #e2e8ec;
   --heat-rgb: 45, 64, 87;
-  /* home page hero and closing bands, and the 3D scene's shapes */
-  --hero-band: #fedc00;
+  /* home page hero and closing bands, and the 3D scene's shapes. A soft
+     butter rather than the brand yellow itself: #fedc00 across a whole band
+     glares. */
+  --hero-band: #fff4bf;
   --hero-band-text: #2a2000;
-  --hero-band-muted: #5c4b00;
+  --hero-band-muted: #6a5a00;
   --scene-shape-opacity: 0.2;
 }
 
@@ -2564,6 +2566,115 @@ body:has(#page-home.active) {
   opacity: 0.8;
 }
 
+/* Photos from past GFTV meets, across the foot of the hero, edge to edge.
+   The reel holds the list twice and slides left by one copy, so the loop
+   has no seam; it stops on hover and stands still with reduced motion. */
+.home-hero-photos {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-top: -16px;
+}
+
+.home-photos-label {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hero-band-muted);
+}
+
+.home-photos-label a,
+.home-photos-label a:link,
+.home-photos-label a:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.88rem;
+  color: var(--hero-band-text);
+  transition: gap var(--transition);
+}
+
+.home-photos-label a:hover {
+  gap: 9px;
+}
+
+.home-photos-viewport {
+  margin: 0 calc(50% - 50vw);
+  overflow: hidden;
+  padding: 14px 0 18px;
+}
+
+.home-photos-reel {
+  display: flex;
+  width: max-content;
+  animation: home-photos-slide 70s linear infinite;
+}
+
+.home-photos-viewport:hover .home-photos-reel {
+  animation-play-state: paused;
+}
+
+@keyframes home-photos-slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.home-photos-list {
+  display: flex;
+  gap: 22px;
+  padding: 0 11px;
+  list-style: none;
+}
+
+.home-photo figure {
+  width: 176px;
+  padding: 7px 7px 0;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--hero-band-text) 12%, transparent);
+  box-shadow: 0 10px 22px var(--shadow-ambient);
+  transform: rotate(-2.5deg);
+}
+
+.home-photo:nth-child(even) figure {
+  transform: rotate(2deg) translateY(6px);
+}
+
+.home-photo:nth-child(3n) figure {
+  transform: rotate(-1deg) translateY(-3px);
+}
+
+.home-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border-radius: calc(var(--radius-sm) - 4px);
+}
+
+.home-photo figcaption {
+  padding: 7px 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+  /* Two lines at most, the same height on every card */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  min-height: calc(2 * 1.3em + 15px);
+}
+
 /* Where the 3D card is drawn, and its static stand-in */
 .home-card-anchor {
   width: 100%;
@@ -3235,6 +3346,14 @@ body:has(#page-home.active) {
   .home-card-anchor {
     max-width: 380px;
   }
+
+  .home-hero-photos {
+    margin-top: 0;
+  }
+
+  .home-photos-label {
+    justify-content: center;
+  }
 }
 
 @media (max-width: 768px) {
@@ -3501,6 +3620,11 @@ body:has(#page-home.active) {
   }
 
   .delayed {
+    animation: none !important;
+  }
+
+  /* The meet photos stand still, from the start of the row. */
+  .home-photos-reel {
     animation: none !important;
   }
 }

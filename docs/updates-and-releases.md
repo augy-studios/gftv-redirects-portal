@@ -6,6 +6,15 @@ Versions follow date-based release codes in the format `YYYY.MM.DD`.
 
 ***
 
+## 2026.12.14: A Softer Home Page, with Photos from Past Meets
+
+**Released:** 14 December 2026
+
+* **Softer yellow**: in Hellotheme light mode, the home page's top and bottom bands are now a soft butter yellow instead of the bright brand yellow, so they're easier on the eyes.
+* **Photos from past meets**: a row of photos from past GFTV meets slides slowly along the bottom of the hero, with a link to HelloSpot for more. Hover over it to stop it. If your device is set to reduce motion, the row stands still.
+
+***
+
 ## 2026.12.06: A New Home Page and Hellotheme by Default
 
 **Released:** 6 December 2026

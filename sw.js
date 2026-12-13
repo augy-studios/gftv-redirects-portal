@@ -1,7 +1,7 @@
 // Bump on every deploy that changes anything the worker serves. The browser
 // compares this file byte for byte: if nothing here changes, no update is
 // detected and the update bar never appears, however much else has moved.
-const VERSION = "v19";
+const VERSION = "v20";
 const SHELL_CACHE = "gftvlinks-shell-" + VERSION;
 const API_CACHE = "gftvlinks-api-" + VERSION;
 const RUNTIME_CACHE = "gftvlinks-runtime-" + VERSION;
@@ -32,6 +32,14 @@ const SHELL_ASSETS = [
   "/gsl-timg.png",
   "/images/screenshot_1.png",
   "/images/screenshot_2.png",
+  "/images/meets/fort-canning.webp",
+  "/images/meets/pizza-by-the-bay.webp",
+  "/images/meets/plush-friends.webp",
+  "/images/meets/ndp-fireworks.webp",
+  "/images/meets/zootopia-screening.webp",
+  "/images/meets/going-in-circles.webp",
+  "/images/meets/furs-upon-malaysia.webp",
+  "/images/meets/hellosmile-team-id.webp",
   "/404.html",
   "/404.css"
 ];
