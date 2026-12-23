@@ -176,7 +176,7 @@ gftv-redirects-portal/
 
 The navigation bar, the phone menu, the update bar, toasts and dialogs are
 liquid glass, as set out in `docs/liquid-glass-spec.md`. Content cards are
-plain. `glass.js` lists what is glass, `glass-page.js` and `liquid-glass.css`
+plain. `glass.js` lists what is glass, `glass-page.js`, `glass-blobs.js` and `liquid-glass.css`
 draw it, and the end of `style.css` fits it to the site. The bend shows in
 Chromium browsers; others get frosted glass. The Appearance dialog has a
 Graphics setting: Low goes back to the frosted look.
