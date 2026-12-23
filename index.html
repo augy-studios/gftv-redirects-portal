@@ -117,6 +117,7 @@
     <meta name="twitter:description" content="GFTV.asia Link Shortener: the official short link manager for GFTV">
     <meta name="twitter:image:src" content="/gsl-timg.png">
 
+    <link rel="stylesheet" href="/liquid-glass.css">
     <link rel="stylesheet" href="/style.css">
     <meta name="theme-color" content="#fffef0" />
 
@@ -1016,6 +1017,11 @@
             </div>
             <p class="mode-note" id="mode-note" hidden></p>
             <div class="appearance-row theme-grid" id="theme-grid" role="group" aria-label="Colour theme"></div>
+            <p class="mode-note" id="graphics-label">Graphics</p>
+            <div class="appearance-row" role="group" aria-labelledby="graphics-label">
+                <button type="button" class="appearance-option appearance-option-mode" data-glass-quality="high" aria-pressed="false">High</button>
+                <button type="button" class="appearance-option appearance-option-mode" data-glass-quality="low" aria-pressed="false">Low</button>
+            </div>
         </div>
     </div>
 
@@ -1526,6 +1532,7 @@
     </script>
 
     <script type="module" src="/script.js"></script>
+    <script type="module" src="/glass.js"></script>
 
 </body>
 

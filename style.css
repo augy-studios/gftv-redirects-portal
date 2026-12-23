@@ -3624,3 +3624,37 @@ body:has(#page-home.active) {
     animation: none !important;
   }
 }
+
+/* ===== LIQUID GLASS (docs/liquid-glass-spec.md) ===== */
+/* Only bars, menus, toasts and dialogs are glass; content cards are plain. */
+.glass,
+.glass:hover,
+.glass-strong:not(.modal) {
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* The dialog blurs the page itself, so its backdrop must not. */
+.liquid-glass .modal-overlay {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background-color: transparent;
+  opacity: 1;
+  transition: background-color 0.18s ease, visibility 0s linear 0.18s;
+}
+
+.liquid-glass .modal-overlay.open {
+  background-color: var(--scrim);
+  transition: background-color 0.2s ease, visibility 0s linear 0s;
+}
+
+/* A toast keeps its own ground and its status stripe. */
+.liquid-glass .toast {
+  --lens-tint: color-mix(in srgb, var(--toast-bg) 96%, transparent);
+}
+
+.liquid-glass .toast-success[data-lens] { border-left-color: var(--success) !important; }
+.liquid-glass .toast-error[data-lens] { border-left-color: var(--danger) !important; }
+.liquid-glass .toast-info[data-lens] { border-left-color: var(--info) !important; }

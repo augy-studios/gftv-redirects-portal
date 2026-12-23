@@ -6,6 +6,18 @@ Versions follow date-based release codes in the format `YYYY.MM.DD`. If multiple
 
 ---
 
+#### [2026.12.24](https://github.com/augy-studios/gftv-redirects-portal/compare/2026.12.14...2026.12.24)
+
+> 24 December 2026
+
+**Liquid Glass**
+
+- The navigation bar, phone menu, update bar, toasts and dialogs became liquid glass (`docs/liquid-glass-spec.md`); content cards became plain surfaces
+- Added a Graphics setting (High or Low) to the Appearance dialog; Low, reduced transparency and forced colours keep the frosted look
+- Bumped the service worker `VERSION` to v23
+
+---
+
 #### [2026.12.14](https://github.com/augy-studios/gftv-redirects-portal/compare/2026.12.07...2026.12.14)
 
 > 14 December 2026

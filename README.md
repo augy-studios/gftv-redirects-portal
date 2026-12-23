@@ -160,6 +160,7 @@ gftv-redirects-portal/
 ├── .well-known/            # Android asset links (PWA)
 ├── index.html              # Main SPA entry point
 ├── home-scene.js           # Home page 3D scene (link card, floating shapes); off for reduced motion or no WebGL
+├── glass.js                # What is liquid glass on the site; glass-page.js and liquid-glass.css draw it
 ├── vendor/                 # Self-hosted Three.js (MIT, licence alongside)
 ├── sw.js                   # Service worker (PWA offline support); bump VERSION on every deploy
 ├── sw-update.js            # Registers the worker and draws the "new version ready" bar
@@ -170,6 +171,15 @@ gftv-redirects-portal/
 ├── tools/check-icons.mjs   # Playwright checks for the icons: node tools/check-icons.mjs (run make-icons.py first)
 └── api.js                  # Client-side API wrapper
 ```
+
+### Liquid glass
+
+The navigation bar, the phone menu, the update bar, toasts and dialogs are
+liquid glass, as set out in `docs/liquid-glass-spec.md`. Content cards are
+plain. `glass.js` lists what is glass, `glass-page.js` and `liquid-glass.css`
+draw it, and the end of `style.css` fits it to the site. The bend shows in
+Chromium browsers; others get frosted glass. The Appearance dialog has a
+Graphics setting: Low goes back to the frosted look.
 
 ### Tech Stack
 

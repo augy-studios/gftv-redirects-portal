@@ -1,7 +1,7 @@
 // Bump on every deploy that changes anything the worker serves. The browser
 // compares this file byte for byte: if nothing here changes, no update is
 // detected and the update bar never appears, however much else has moved.
-const VERSION = "v22";
+const VERSION = "v23";
 const SHELL_CACHE = "gftvlinks-shell-" + VERSION;
 const API_CACHE = "gftvlinks-api-" + VERSION;
 const RUNTIME_CACHE = "gftvlinks-runtime-" + VERSION;
@@ -11,12 +11,15 @@ const CACHES = [SHELL_CACHE, API_CACHE, RUNTIME_CACHE];
 const SHELL_ASSETS = [
   "/",
   "/index.html",
+  "/liquid-glass.css",
   "/style.css",
   "/script.js",
   "/ui.js",
   "/api.js",
   "/sw-update.js",
   "/home-scene.js",
+  "/glass.js",
+  "/glass-page.js",
   "/vendor/three.module.min.js",
   "/manifest.json",
   "/favicon.ico",

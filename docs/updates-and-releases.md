@@ -6,6 +6,15 @@ Versions follow date-based release codes in the format `YYYY.MM.DD`.
 
 ***
 
+## 2026.12.24: Liquid Glass
+
+**Released:** 24 December 2026
+
+* **Liquid glass**: the navigation bar, menu, pop-up messages and dialogs now bend the page behind them (in Chrome, Edge and other Chromium browsers; others show frosted glass). Cards are now plain.
+* **Graphics setting**: choose High or Low in the Appearance window. Low keeps the frosted look.
+
+***
+
 ## 2026.12.14: A Softer Home Page, with Photos from Past Meets
 
 **Released:** 14 December 2026
